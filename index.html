@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沖縄 · Okinawa Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #0a4f6e; --reef: #1a7a8a; --coral: #e07060;
+    --sand: #f5ede0; --foam: #eaf4f8; --deep: #062035;
+    --gold: #c8a96e; --text: #1a2e3b; --muted: #7a9aaa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Cormorant Garamond', serif; background: var(--deep); color: var(--sand); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 80%, rgba(26,122,138,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 20%, rgba(10,79,110,0.3) 0%, transparent 60%),
+      linear-gradient(160deg, #062035 0%, #0a1e2e 40%, #061828 100%);
+    z-index: -1;
+  }
+
+  header { text-align: center; padding: 60px 20px 40px; }
+  .header-kana { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.8rem; letter-spacing: 0.5em; color: var(--gold); text-transform: uppercase; opacity: 0.8; margin-bottom: 12px; animation: fadeDown 0.8s ease both; }
+  h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 300; letter-spacing: 0.05em; line-height: 1; color: var(--foam); animation: fadeDown 0.8s 0.1s ease both; }
+  h1 span { display: block; font-style: italic; color: var(--gold); font-size: 0.45em; letter-spacing: 0.2em; margin-top: 6px; }
+  .header-line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 24px auto; animation: fadeDown 0.8s 0.2s ease both; }
+  .header-subtitle { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--muted); animation: fadeDown 0.8s 0.3s ease both; }
+  .trip-dates-bar { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; animation: fadeDown 0.8s 0.4s ease both; }
+  .date-chip { background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.3); border-radius: 20px; padding: 6px 18px; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--gold); }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .save-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 9999;
+    background: var(--gold);
+    color: var(--deep);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 24px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(200,169,110,0.4);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .save-btn:hover { background: #d4b87a; box-shadow: 0 6px 32px rgba(200,169,110,0.6); transform: translateY(-2px); }
+  .save-btn:active { transform: translateY(0); }
+  .save-btn.saved-flash { background: #50d8a0; color: #062035; box-shadow: 0 4px 24px rgba(80,216,160,0.4); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 20px 60px; display: grid; gap: 28px; }
+
+  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(200,169,110,0.15); border-radius: 4px; padding: 28px 32px; backdrop-filter: blur(8px); animation: fadeUp 0.7s ease both; }
+  .card-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.65rem; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .card-title::after { content: ''; flex: 1; height: 1px; background: rgba(200,169,110,0.2); }
+
+  /* HOTEL STRIP */
+  .hotel-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .hotel-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(150,120,200,0.3); border-radius: 3px; padding: 16px 18px; }
+  .hotel-dates { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.58rem; letter-spacing: 0.2em; color: #b0a0d0; text-transform: uppercase; margin-bottom: 6px; }
+  .hotel-name { font-size: 1.05rem; color: var(--foam); font-weight: 400; line-height: 1.3; }
+  .hotel-area { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.6rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.1em; }
+
+  /* DAY TABS */
+  .day-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .day-tab { padding: 6px 18px; background: transparent; border: 1px solid rgba(200,169,110,0.25); border-radius: 2px; color: var(--muted); font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em; }
+  .day-tab:hover { border-color: var(--gold); color: var(--gold); }
+  .day-tab.active { background: var(--gold); border-color: var(--gold); color: var(--deep); font-weight: 600; }
+  .day-tab.add-day { border-style: dashed; color: var(--muted); font-size: 1.2rem; padding: 6px 14px; }
+  .day-tab.add-day:hover { color: var(--coral); border-color: var(--coral); }
+
+  /* DAY TOOLBAR */
+  .day-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .btn-sort {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 3px; color: var(--gold); font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.2em; padding: 7px 14px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase; white-space: nowrap;
+  }
+  .btn-sort:hover { background: rgba(200,169,110,0.2); border-color: var(--gold); }
+  .btn-sort svg { flex-shrink: 0; }
+  .sort-flash { animation: sortFlash 0.4s ease; }
+  @keyframes sortFlash { 0%,100%{background:rgba(200,169,110,0.1)} 50%{background:rgba(200,169,110,0.3)} }
+
+  .btn-toggle-map {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(26,122,138,0.15); border: 1px solid rgba(26,122,138,0.4);
+    border-radius: 3px; color: #7ad4e0; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.2em; padding: 7px 14px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase; white-space: nowrap;
+  }
+  .btn-toggle-map:hover { background: rgba(26,122,138,0.25); }
+  .btn-toggle-map.map-open { background: rgba(26,122,138,0.3); border-color: #7ad4e0; }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .day-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .day-meta-date { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--gold); background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.25); border-radius: 20px; padding: 5px 14px; white-space: nowrap; }
+  .day-meta-hotel { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.65rem; letter-spacing: 0.15em; color: #c0b0e0; background: rgba(150,120,200,0.1); border: 1px solid rgba(150,120,200,0.2); border-radius: 20px; padding: 5px 14px; white-space: nowrap; }
+  .day-title-input { background: transparent; border: none; border-bottom: 1px solid rgba(200,169,110,0.3); color: var(--foam); font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-style: italic; padding: 4px 0; outline: none; flex: 1; min-width: 180px; }
+  .day-title-input:focus { border-color: var(--gold); }
+
+  /* MAP */
+  .day-map-container {
+    height: 320px; border-radius: 3px; overflow: hidden;
+    border: 1px solid rgba(26,122,138,0.3); margin-bottom: 16px;
+    display: none;
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+  }
+  .day-map-container.open { display: block; }
+
+
+  /* ACTIVITIES */
+  .activities-list { display: flex; flex-direction: column; gap: 9px; }
+  .activity-item {
+    display: grid; grid-template-columns: 82px 26px 1fr auto auto;
+    gap: 10px; align-items: center;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 3px; padding: 11px 14px; transition: border-color 0.2s, transform 0.15s;
+    cursor: grab;
+  }
+  .activity-item:active { cursor: grabbing; }
+  .activity-item:hover { border-color: rgba(200,169,110,0.2); }
+  .activity-item.saved { border-left: 3px solid rgba(26,200,138,0.5); }
+  .activity-item.rec { border-left: 3px solid rgba(200,169,110,0.4); }
+  .activity-item.sort-anim { animation: sortBounce 0.3s ease; }
+  @keyframes sortBounce { 0%{transform:translateX(-4px)} 50%{transform:translateX(4px)} 100%{transform:translateX(0)} }
+
+  .act-emoji { font-size: 1.1rem; text-align: center; line-height: 1; }
+
+  .activity-item input[type="time"],
+  .activity-item input[type="text"] {
+    background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.1);
+    color: var(--foam); font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+    padding: 2px 4px; outline: none; width: 100%; transition: border-color 0.2s;
+  }
+  .activity-item input:focus { border-color: var(--gold); }
+
+  .badge { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.5rem; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .badge.saved { background: rgba(26,200,138,0.15); color: #60d8a0; }
+  .badge.rec { background: rgba(200,169,110,0.15); color: var(--gold); }
+
+  .activity-item.reservation { border-left: 3px solid rgba(255,200,80,0.8); background: rgba(255,200,80,0.05); }
+  .badge.reservation { background: rgba(255,200,80,0.2); color: #ffc850; }
+
+
+  .btn-remove { background: transparent; border: none; color: rgba(224,112,96,0.35); cursor: pointer; font-size: 1rem; padding: 4px; transition: color 0.2s; line-height: 1; }
+  .btn-remove:hover { color: var(--coral); }
+  .btn-add-activity { margin-top: 12px; background: transparent; border: 1px dashed rgba(200,169,110,0.3); border-radius: 3px; color: var(--muted); font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; padding: 10px; width: 100%; cursor: pointer; transition: all 0.2s; }
+  .btn-add-activity:hover { border-color: var(--gold); color: var(--gold); background: rgba(200,169,110,0.05); }
+
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); }
+  .legend-bar { width: 14px; height: 14px; border-radius: 2px; }
+  .legend-bar.saved { background: rgba(26,200,138,0.5); }
+  .legend-bar.rec { background: rgba(200,169,110,0.4); }
+
+  /* BUDGET */
+  .budget-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .budget-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 3px; padding: 16px 18px; }
+  .budget-item label { display: block; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.6rem; letter-spacing: 0.3em; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+  .budget-input-row { display: flex; align-items: center; gap: 6px; }
+  .currency { color: var(--gold); font-size: 1rem; }
+  .budget-item input { background: transparent; border: none; border-bottom: 1px solid rgba(200,169,110,0.25); color: var(--foam); font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; width: 100%; padding: 2px 4px; outline: none; }
+  .budget-item input:focus { border-color: var(--gold); }
+  .budget-total { background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.3); border-radius: 3px; padding: 18px; text-align: center; }
+  .budget-total .total-label { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.6rem; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+  .budget-total .total-amount { font-size: 2rem; color: var(--gold); font-weight: 300; }
+
+  /* PACKING */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .checklist li { display: flex; align-items: center; gap: 10px; }
+  .checklist li input[type="checkbox"] { appearance: none; width: 16px; height: 16px; border: 1px solid rgba(200,169,110,0.4); border-radius: 2px; cursor: pointer; flex-shrink: 0; transition: all 0.2s; position: relative; }
+  .checklist li input[type="checkbox"]:checked { background: var(--gold); border-color: var(--gold); }
+  .checklist li input[type="checkbox"]:checked::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--deep); font-size: 10px; font-weight: bold; }
+  .checklist li span { font-size: 0.95rem; color: var(--foam); opacity: 0.85; }
+  .checklist li.checked span { text-decoration: line-through; opacity: 0.4; }
+  .pack-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .pack-input-row input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(200,169,110,0.2); border-radius: 3px; padding: 8px 12px; color: var(--foam); font-family: 'Cormorant Garamond', serif; font-size: 1rem; outline: none; }
+  .pack-input-row input:focus { border-color: var(--gold); }
+  .btn-add-small { background: rgba(200,169,110,0.15); border: 1px solid rgba(200,169,110,0.4); border-radius: 3px; color: var(--gold); cursor: pointer; padding: 8px 14px; font-size: 1.2rem; transition: all 0.2s; }
+  .btn-add-small:hover { background: rgba(200,169,110,0.25); }
+  textarea { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(200,169,110,0.2); border-radius: 3px; padding: 14px; color: var(--foam); font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; outline: none; resize: vertical; min-height: 160px; line-height: 1.8; }
+  textarea:focus { border-color: var(--gold); }
+
+  /* TIPS */
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .tip-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 3px; padding: 16px; }
+  .tip-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .tip-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.65rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+  .tip-text { font-size: 0.9rem; color: var(--muted); line-height: 1.6; font-style: italic; }
+
+  footer { text-align: center; padding: 30px; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.6rem; letter-spacing: 0.3em; color: rgba(122,154,170,0.4); text-transform: uppercase; }
+
+  @media (max-width: 600px) {
+    .activity-item { grid-template-columns: 72px 22px 1fr; }
+    .badge { display: none; }
+    .card { padding: 20px 16px; }
+    .day-map-container { height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-kana">旅行計画 · Trip Itinerary</div>
+  <h1>沖縄<span>Okinawa · April 2025</span></h1>
+  <div class="header-line"></div>
+  <div class="header-subtitle">9 Nights · 10 Days · Main Island · Ryukyu Islands</div>
+  <div class="trip-dates-bar">
+    <span class="date-chip">✈ Arrive Apr 16</span>
+    <span class="date-chip">Naha → North → Central → Naha</span>
+    <span class="date-chip">✈ Depart Apr 25</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="card-title">🏨 Accommodation Plan</div>
+    <div class="hotel-strip">
+      <div class="hotel-card"><div class="hotel-dates">Apr 16 – 19 · 3 Nights</div><div class="hotel-name">THE NEST NAHA</div><div class="hotel-area">📍 Naha City — Southern Base</div></div>
+      <div class="hotel-card"><div class="hotel-dates">Apr 19 – 21 · 2 Nights</div><div class="hotel-name">Hilton Okinawa Sesoko Resort</div><div class="hotel-area">📍 Motobu — North Okinawa</div></div>
+      <div class="hotel-card"><div class="hotel-dates">Apr 21 – 23 · 2 Nights</div><div class="hotel-name">Halekulani Okinawa</div><div class="hotel-area">📍 Onna Village — Central Coast</div></div>
+      <div class="hotel-card"><div class="hotel-dates">Apr 23 – 25 · 2 Nights</div><div class="hotel-name">Tokyu Stay Okinawa Naha</div><div class="hotel-area">📍 Naha City — Final Base</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Daily Itinerary</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-bar saved"></div>From your Apple Maps guide</div>
+      <div class="legend-item"><div class="legend-bar rec"></div>Recommended addition</div>
+    </div>
+    <div class="day-tabs" id="day-tabs">
+      <button class="day-tab add-day" id="add-day-btn" onclick="addBlankDay()">＋</button>
+    </div>
+    <div id="day-panels"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Budget Tracker</div>
+    <div class="budget-grid">
+      <div class="budget-item"><label>Flights (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+      <div class="budget-item"><label>Accommodation (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+      <div class="budget-item"><label>Food & Dining (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+      <div class="budget-item"><label>Activities (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+      <div class="budget-item"><label>Transport (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+      <div class="budget-item"><label>Shopping & Other (¥)</label><div class="budget-input-row"><span class="currency">¥</span><input type="number" class="budget-field" placeholder="0" oninput="updateTotal()" /></div></div>
+    </div>
+    <div class="budget-total"><div class="total-label">Estimated Total</div><div class="total-amount" id="budget-total">¥ 0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Packing & Notes</div>
+    <div class="two-col">
+      <div>
+        <div class="pack-input-row">
+          <input type="text" id="pack-input" placeholder="Add item to pack…" onkeydown="if(event.key==='Enter')addPackItem()" />
+          <button class="btn-add-small" onclick="addPackItem()">＋</button>
+        </div>
+        <ul class="checklist" id="pack-list"></ul>
+      </div>
+      <div>
+        <textarea>🏨 THE NEST NAHA — Check in Apr 16
+🏨 Hilton Sesoko — Check in Apr 19
+🏨 Halekulani Okinawa — Check in Apr 21
+🏨 Tokyu Stay Naha — Check in Apr 23, Check out Apr 25
+
+🚗 Pick up rental car on arrival (Apr 16)
+⚠ Shimi holiday: heavy traffic north — depart early!
+🦐 Kouri Shrimp — cash only, expect a queue
+🏯 Pre-book Churaumi Aquarium tickets online
+📞 Japan emergency: 110 (police) / 119 (ambulance)
+
+📌 RESERVATIONS:
+✅ Ufuya — Apr 18, 11:30–13:00 (Nago)
+✅ Asatoya — Apr 23, 17:00 (Naha)</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">April in Okinawa · Essential Tips</div>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="tip-icon">☀️</div><div class="tip-title">Perfect Timing</div><div class="tip-text">April is ideal — warm ~24°C, beaches open, pre-Golden Week crowds. Strong UV; bring SPF 50+ and a light jacket for evenings.</div></div>
+      <div class="tip-card"><div class="tip-icon">🌊</div><div class="tip-title">Ocean Activities</div><div class="tip-text">Water ~22°C — snorkelling, parasailing & paddleboarding are all on. A light wetsuit helps for diving. Mission Beach is great in April.</div></div>
+      <div class="tip-card"><div class="tip-icon">⚠️</div><div class="tip-title">Shimi Holiday</div><div class="tip-text">Okinawans visit ancestor graves in April. The expressway north from Naha gets very congested — depart early on weekend mornings.</div></div>
+      <div class="tip-card"><div class="tip-icon">🚗</div><div class="tip-title">Getting Around</div><div class="tip-text">Rent a car — essential for north Okinawa. Don't bring fruit into Okinawa (sniffer dogs at airport!). IC Card for Naha monorail.</div></div>
+      <div class="tip-card"><div class="tip-icon">💴</div><div class="tip-title">Money</div><div class="tip-text">Cash is king outside Naha. 7-Eleven ATMs accept foreign cards. Budget ¥10,000–18,000/day. Many north spots are cash-only.</div></div>
+      <div class="tip-card"><div class="tip-icon">🦐</div><div class="tip-title">Local Highlights</div><div class="tip-text">Kouri Shrimp near Kouri Bridge, Ufuya for traditional cuisine in Nago, Orion brewery tours, and Ryukyu Glass in Yomitan.</div></div>
+    </div>
+  </div>
+
+</main>
+<footer>沖縄の旅 · April 16 – 25, 2025 · Safe travels · Have a wonderful journey</footer>
+
+<script>
+// ── COORDINATES for each named location ──────────────────────────────────────
+const LOCATIONS = {
+  'Naha Airport': [26.1958, 127.6458],
+  'THE NEST NAHA': [26.2172, 127.6900],
+  'Naha Kokusai Shopping Street': [26.2172, 127.6883],
+  'Robatano Uotarou': [26.2140, 127.6910],
+  'Makishi Public Market': [26.2178, 127.6890],
+  'Naminoue-gu Shrine': [26.2280, 127.6820],
+  'Daruma-ji Temple': [26.2200, 127.6960],
+  'Minosaku': [26.2150, 127.6920],
+  'Shuri Castle': [26.2172, 127.7192],
+  'Toyosaki Loft': [26.1770, 127.6780],
+  'OKINAWA OUTLET MALL ASHIBINAA': [26.1743, 127.6751],
+  'Okinawa Tonkatsu Shokudo': [26.2130, 127.6900],
+  'YAMADA COFFEE OKINAWA': [26.2810, 127.7780],
+  'Don Quixote Ginowan': [26.2730, 127.7710],
+  'American Village Chatan': [26.3078, 127.7544],
+  'Horizon Curry Works': [26.3100, 127.7540],
+  'Seaside Terrace Chatan': [26.3120, 127.7520],
+  'Sunset Beach Chatan': [26.3180, 127.7520],
+  'Hamaya': [26.3090, 127.7530],
+  'Orion Happy Park': [26.5910, 127.9780],
+  'Nago Pineapple Park': [26.5960, 127.9610],
+  'Ufuya': [26.5900, 127.9750],
+  'Hilton Okinawa Sesoko Resort': [26.6433, 127.8636],
+  'Sesoko Island Beach': [26.6500, 127.8600],
+  'Okinawa Churaumi Aquarium': [26.6940, 127.8780],
+  'Nakijin Castle Ruins': [26.6850, 127.9040],
+  'KOURI SHRIMP': [26.7200, 128.0100],
+  'KOURI OCEAN TOWER': [26.7220, 128.0120],
+  'Kouri Island Beach': [26.7250, 128.0150],
+  'RYUKYU GLASS WORKS': [26.3960, 127.7440],
+  'Sango Batake': [26.3950, 127.7420],
+  'Sakanagaku Fish Sushi': [26.2155, 127.6895],
+  'Halekulani Okinawa': [26.5047, 127.8558],
+  'Mission Beach': [26.5060, 127.8580],
+  'Genshiyaki Senmonten Furinkazan': [26.2160, 127.6915],
+  'Katsuren Castle Ruins': [26.3240, 127.8740],
+  'Oodomari Beach': [26.3500, 127.9100],
+  'Asatoya': [26.2165, 127.6905],
+  'Don Quijote Uruma': [26.3760, 127.8570],
+  'Manga Souko Awase': [26.3420, 127.8260],
+  'Ryukyu Onsen Senagajima Hotel': [26.1850, 127.7120],
+  'Tokyu Stay Okinawa Naha': [26.2155, 127.6875],
+  'Kojima Bic Camera': [26.2120, 127.6810],
+  'Ikutoen': [26.2200, 127.6870],
+  'Peace Memorial Park': [26.0870, 127.7200],
+  'Mibaru Beach': [26.1200, 127.7800],
+  'Costco Nanjo': [26.1690, 127.7760],
+};
+
+// ── ITINERARY DATA ────────────────────────────────────────────────────────────
+const DAYS = [
+  {
+    id:'d1', label:'Day 1', date:'Wed, Apr 16', hotel:'🏨 THE NEST NAHA',
+    title:'Arrival & Naha First Night',
+    acts:[
+      {time:'14:00',e:'✈️',t:'Arrive Naha Airport (OKA) — collect bags & rental car',type:'rec',loc:'Naha Airport'},
+      {time:'15:30',e:'🏨',t:'Check in: THE NEST NAHA — freshen up',type:'saved',loc:'THE NEST NAHA'},
+      {time:'17:00',e:'🛍',t:'Naha Kokusai Shopping Street — first explore, try awamori',type:'saved',loc:'Naha Kokusai Shopping Street'},
+      {time:'19:30',e:'🍜',t:'Dinner: Robatano Uotarou — robata grill, Naha',type:'saved',loc:'Robatano Uotarou'},
+      {time:'21:00',e:'🌙',t:'Evening stroll Kokusai-dori — pick up snacks at Don Quixote',type:'rec',loc:'Naha Kokusai Shopping Street'},
+    ]
+  },
+  {
+    id:'d2', label:'Day 2', date:'Thu, Apr 17', hotel:'🏨 THE NEST NAHA',
+    title:'Naha Culture & South Okinawa',
+    acts:[
+      {time:'08:30',e:'🛒',t:'Makishi Public Market — sea grapes & fresh local breakfast',type:'rec',loc:'Makishi Public Market'},
+      {time:'10:00',e:'⛩',t:'Naminoue-gu Shrine — serene coastal shrine, Naha',type:'saved',loc:'Naminoue-gu Shrine'},
+      {time:'11:00',e:'⛩',t:'Daruma-ji Temple — Naha',type:'saved',loc:'Daruma-ji Temple'},
+      {time:'12:30',e:'🍜',t:'Lunch: Minosaku — traditional Okinawan food, Naha',type:'saved',loc:'Minosaku'},
+      {time:'14:00',e:'🏯',t:'★ Shuri Castle — UNESCO Ryukyu Kingdom palace',type:'rec',loc:'Shuri Castle'},
+      {time:'16:30',e:'🛍',t:'Toyosaki Loft — lifestyle shopping, Tomigusuku',type:'saved',loc:'Toyosaki Loft'},
+      {time:'17:30',e:'🛍',t:'OKINAWA OUTLET MALL ASHIBINAA — Tomigusuku',type:'saved',loc:'OKINAWA OUTLET MALL ASHIBINAA'},
+      {time:'19:30',e:'🍱',t:'Dinner: Okinawa Tonkatsu Shokudo Shimabukuro',type:'saved',loc:'Okinawa Tonkatsu Shokudo'},
+    ]
+  },
+  {
+    id:'d3', label:'Day 3', date:'Fri, Apr 18', hotel:'🏨 THE NEST NAHA',
+    title:'Central Okinawa — Chatan & Ginowan',
+    acts:[
+      {time:'09:00',e:'☕',t:'Breakfast: YAMADA COFFEE OKINAWA — Ginowan',type:'saved',loc:'YAMADA COFFEE OKINAWA'},
+      {time:'10:30',e:'🛍',t:'Don Quixote Ginowan — snacks & beach essentials',type:'saved',loc:'Don Quixote Ginowan'},
+      {time:'11:30',e:'🍜',t:'✅ RESERVATION: Ufuya — traditional Okinawan cuisine (11:30–13:00)',type:'saved',loc:'Ufuya'},
+      {time:'13:30',e:'🎡',t:'★ American Village, Chatan — waterfront, shops, Ferris wheel',type:'rec',loc:'American Village Chatan'},
+      {time:'15:00',e:'☕',t:'Seaside Terrace — Chatan, ocean-view café',type:'saved',loc:'Seaside Terrace Chatan'},
+      {time:'16:30',e:'🌊',t:'★ Sunset Beach, Chatan — swim & relax',type:'rec',loc:'Sunset Beach Chatan'},
+      {time:'18:30',e:'🍜',t:'Dinner: Hamaya — Chatan',type:'saved',loc:'Hamaya'},
+    ]
+  },
+  {
+    id:'d4', label:'Day 4', date:'Sat, Apr 19', hotel:'🏨 → Hilton Sesoko',
+    title:'Drive North — Nago & Check In',
+    acts:[
+      {time:'07:30',e:'🚗',t:'Early departure north — avoid Shimi holiday traffic! (~1.5 hr)',type:'rec',loc:'THE NEST NAHA'},
+      {time:'09:30',e:'🍺',t:'Orion Happy Park — Nago brewery tour & tasting',type:'saved',loc:'Orion Happy Park'},
+      {time:'11:00',e:'🍍',t:'★ Nago Pineapple Park — tropical gardens',type:'rec',loc:'Nago Pineapple Park'},
+      {time:'14:00',e:'🍜',t:'Lunch: Robatano Uotarou — Naha (en route north tomorrow)',type:'saved',loc:'Robatano Uotarou'},
+      {time:'14:30',e:'🏨',t:'Check in: Hilton Okinawa Sesoko Resort',type:'saved',loc:'Hilton Okinawa Sesoko Resort'},
+      {time:'15:30',e:'🏖',t:'★ Sesoko Island Beach — white sand, snorkel',type:'rec',loc:'Sesoko Island Beach'},
+      {time:'19:00',e:'🍽',t:'Dinner at Hilton resort restaurant',type:'rec',loc:'Hilton Okinawa Sesoko Resort'},
+    ]
+  },
+  {
+    id:'d5', label:'Day 5', date:'Sun, Apr 20', hotel:'🏨 Hilton Sesoko',
+    title:'Kouri Island & Churaumi Aquarium',
+    acts:[
+      {time:'08:30',e:'🐬',t:'Okinawa Churaumi Aquarium — whale sharks & mantas',type:'saved',loc:'Okinawa Churaumi Aquarium'},
+      {time:'11:00',e:'🏯',t:'★ Nakijin Castle Ruins — UNESCO World Heritage',type:'rec',loc:'Nakijin Castle Ruins'},
+      {time:'12:30',e:'🦐',t:'Lunch: KOURI SHRIMP — iconic garlic shrimp (cash only)',type:'saved',loc:'KOURI SHRIMP'},
+      {time:'14:00',e:'🗼',t:'KOURI OCEAN TOWER — panoramic views',type:'saved',loc:'KOURI OCEAN TOWER'},
+      {time:'15:30',e:'🌊',t:'★ Kouri Island beach — snorkel Heart Rock cove',type:'rec',loc:'Kouri Island Beach'},
+      {time:'17:30',e:'🌅',t:'Coastal sunset drive back to Sesoko',type:'rec',loc:'Hilton Okinawa Sesoko Resort'},
+      {time:'19:30',e:'🔥',t:'Dinner: 炭火焼き鳥 鶏尽 — charcoal yakitori',type:'saved',loc:'THE NEST NAHA'},
+    ]
+  },
+  {
+    id:'d6', label:'Day 6', date:'Mon, Apr 21', hotel:'🏨 → Halekulani Okinawa',
+    title:'Yomitan Crafts → Check In Onna',
+    acts:[
+      {time:'09:00',e:'🎨',t:'RYUKYU GLASS WORKS 海風 — Yomitan, glass blowing & shop',type:'saved',loc:'RYUKYU GLASS WORKS'},
+      {time:'10:30',e:'🪸',t:'Sango Batake — Yomitan, coral farm & snorkelling',type:'saved',loc:'Sango Batake'},
+      {time:'12:30',e:'🍣',t:'Lunch: Sakanagaku Fish Sushi — Naha',type:'saved',loc:'Sakanagaku Fish Sushi'},
+      {time:'14:00',e:'🏨',t:'Check in: Halekulani Okinawa — Onna Village',type:'saved',loc:'Halekulani Okinawa'},
+      {time:'15:30',e:'🌊',t:'Mission Beach — Onna, excellent April snorkelling',type:'saved',loc:'Mission Beach'},
+      {time:'18:00',e:'🌅',t:'★ Sunset cocktails on Halekulani beach terrace',type:'rec',loc:'Halekulani Okinawa'},
+      {time:'19:30',e:'🍽',t:'Dinner: Halekulani Okinawa restaurant',type:'rec',loc:'Halekulani Okinawa'},
+    ]
+  },
+  {
+    id:'d7', label:'Day 7', date:'Tue, Apr 22', hotel:'🏨 Halekulani Okinawa',
+    title:'Castle Ruins, Beaches & Central Coast',
+    acts:[
+      {time:'09:00',e:'🏯',t:'Katsuren Castle Ruins — UNESCO World Heritage, Uruma',type:'saved',loc:'Katsuren Castle Ruins'},
+      {time:'11:00',e:'🌊',t:'Oodomari Beach — Uruma, calm and beautiful swim',type:'saved',loc:'Oodomari Beach'},
+      {time:'12:30',e:'🍜',t:'Lunch: Asatoya — classic Okinawa soba',type:'saved',loc:'Asatoya'},
+      {time:'14:00',e:'🛍',t:'Don Quijote Uruma — gifts & snacks',type:'saved',loc:'Don Quijote Uruma'},
+      {time:'15:00',e:'🛍',t:'Manga Souko Awase-Shop — collectibles',type:'saved',loc:'Manga Souko Awase'},
+      {time:'16:30',e:'♨️',t:'★ Return to Halekulani — pool, spa, golden hour',type:'rec',loc:'Halekulani Okinawa'},
+      {time:'19:30',e:'🔥',t:'Dinner: Genshiyaki Senmonten Furinkazan — Naha',type:'saved',loc:'Genshiyaki Senmonten Furinkazan'},
+    ]
+  },
+  {
+    id:'d8', label:'Day 8', date:'Wed, Apr 23', hotel:'🏨 → Tokyu Stay Naha',
+    title:'Onsen Morning & Return to Naha',
+    acts:[
+      {time:'08:00',e:'♨️',t:'★ Morning onsen — last luxury morning at Halekulani',type:'rec',loc:'Halekulani Okinawa'},
+      {time:'10:00',e:'🚗',t:'Check out Halekulani — drive south to Naha (~1 hr)',type:'rec',loc:'Halekulani Okinawa'},
+      {time:'11:30',e:'♨️',t:'Ryukyu Onsen Senagajima Hotel — day onsen with ocean view',type:'saved',loc:'Ryukyu Onsen Senagajima Hotel'},
+      {time:'13:00',e:'🍜',t:'Lunch: Robatano Uotarou — Naha favourite, revisit',type:'saved',loc:'Robatano Uotarou'},
+      {time:'14:30',e:'🏨',t:'Check in: Tokyu Stay Okinawa Naha',type:'saved',loc:'Tokyu Stay Okinawa Naha'},
+      {time:'15:30',e:'📷',t:'Kojima Bic Camera — electronics & last-minute gifts',type:'saved',loc:'Kojima Bic Camera'},
+      {time:'16:30',e:'🛒',t:'Ikutoen — local produce & Okinawan food souvenirs',type:'saved',loc:'Ikutoen'},
+      {time:'17:00',e:'🍜',t:'✅ RESERVATION: Asatoya — Okinawa soba (17:00)',type:'saved',loc:'Asatoya'},
+    ]
+  },
+  {
+    id:'d9', label:'Day 9', date:'Thu, Apr 24', hotel:'🏨 Tokyu Stay Naha',
+    title:'Final Full Day — South & Naha Farewell',
+    acts:[
+      {time:'09:00',e:'🛒',t:'★ Makishi Public Market — final local breakfast',type:'rec',loc:'Makishi Public Market'},
+      {time:'10:30',e:'🛍',t:'Naha Kokusai Shopping Street — last souvenir run',type:'saved',loc:'Naha Kokusai Shopping Street'},
+      {time:'12:30',e:'🍜',t:'Lunch: Asatoya — classic Okinawa soba farewell bowl',type:'saved',loc:'Asatoya'},
+      {time:'14:00',e:'🏛',t:'★ Peace Memorial Park — Itoman, southern history',type:'rec',loc:'Peace Memorial Park'},
+      {time:'16:00',e:'🌅',t:'★ Mibaru Beach — southern golden-hour swim',type:'rec',loc:'Mibaru Beach'},
+      {time:'17:30',e:'🛍',t:'Costco Nanjo — bulk snacks for the flight home',type:'saved',loc:'Costco Nanjo'},
+      {time:'19:30',e:'🔥',t:'Final dinner: Genshiyaki Senmonten Furinkazan',type:'saved',loc:'Genshiyaki Senmonten Furinkazan'},
+    ]
+  },
+  {
+    id:'d10', label:'Day 10', date:'Fri, Apr 25', hotel:'✈️ Departure',
+    title:'Departure Day · さようなら',
+    acts:[
+      {time:'07:00',e:'☕',t:'Final breakfast at hotel or YAMADA COFFEE OKINAWA',type:'saved',loc:'Tokyu Stay Okinawa Naha'},
+      {time:'08:30',e:'🚗',t:'Return rental car at Naha Airport — allow 30–45 min',type:'rec',loc:'Naha Airport'},
+      {time:'10:00',e:'✈️',t:'Check in at Naha Airport — 2 hrs before departure',type:'rec',loc:'Naha Airport'},
+      {time:'12:00',e:'🌊',t:'Depart Okinawa — さようなら · Until next time!',type:'rec',loc:'Naha Airport'},
+    ]
+  }
+];
+
+// ── CANVAS MAP — zero dependencies, works in all browsers ────────────────────
+function renderCanvasMap(dayId, acts) {
+  const container = document.getElementById('map-' + dayId);
+  if (!container) return;
+
+  // Gather valid points
+  const points = [];
+  acts.forEach(function(a, i) {
+    const coords = LOCATIONS[a.loc];
+    if (coords) points.push({ lat: coords[0], lng: coords[1], act: a, num: i + 1 });
+  });
+
+  if (points.length === 0) {
+    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#7a9aaa;font-family:sans-serif;font-size:12px;letter-spacing:2px;">NO MAPPED LOCATIONS FOR THIS DAY</div>';
+    return;
+  }
+
+  // Compute bounds with padding
+  const lats = points.map(function(p) { return p.lat; });
+  const lngs = points.map(function(p) { return p.lng; });
+  const minLat = Math.min.apply(null, lats);
+  const maxLat = Math.max.apply(null, lats);
+  const minLng = Math.min.apply(null, lngs);
+  const maxLng = Math.max.apply(null, lngs);
+  const padLat = Math.max((maxLat - minLat) * 0.18, 0.01);
+  const padLng = Math.max((maxLng - minLng) * 0.18, 0.012);
+
+  const bMinLat = minLat - padLat, bMaxLat = maxLat + padLat;
+  const bMinLng = minLng - padLng, bMaxLng = maxLng + padLng;
+
+  const W = container.offsetWidth || 700;
+  const H = 310;
+
+  function toXY(lat, lng) {
+    const x = ((lng - bMinLng) / (bMaxLng - bMinLng)) * (W - 40) + 20;
+    const y = ((bMaxLat - lat) / (bMaxLat - bMinLat)) * (H - 50) + 20;
+    return [x, y];
+  }
+
+  // Build SVG
+  let routeD = '';
+  points.forEach(function(p, i) {
+    const xy = toXY(p.lat, p.lng);
+    routeD += (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1) + ' ';
+  });
+
+  let markersHTML = '';
+  points.forEach(function(p) {
+    const xy = toXY(p.lat, p.lng);
+    const isRes = p.act.t && p.act.t.startsWith('\u2705 RESERVATION');
+    const color = isRes ? '#ffc850' : (p.act.type === 'saved' ? '#50d8a0' : '#c8a96e');
+    const labelText = p.act.time + ' ' + p.act.e + ' ' + p.act.t.replace(/✅ RESERVATION: /,'').substring(0, 32) + (p.act.t.length > 32 ? '…' : '');
+
+    markersHTML += '<g class="map-pin" style="cursor:pointer;" onclick="toggleMapLabel(this)">';
+    // Connecting dot on route
+    markersHTML += '<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="14" fill="rgba(6,32,53,0.9)" stroke="' + color + '" stroke-width="2"/>';
+    markersHTML += '<text x="' + xy[0].toFixed(1) + '" y="' + (parseFloat(xy[1].toFixed(1)) + 4).toFixed(1) + '" text-anchor="middle" fill="' + color + '" font-family="sans-serif" font-size="11" font-weight="700">' + p.num + '</text>';
+    // Tooltip
+    markersHTML += '<g class="map-label" visibility="hidden">';
+    markersHTML += '<rect x="' + (parseFloat(xy[0].toFixed(1)) - 6).toFixed(1) + '" y="' + (parseFloat(xy[1].toFixed(1)) - 44).toFixed(1) + '" width="' + Math.min(labelText.length * 6.5 + 16, 260) + '" height="28" rx="4" fill="rgba(6,32,53,0.97)" stroke="' + color + '" stroke-width="1"/>';
+    markersHTML += '<text x="' + (parseFloat(xy[0].toFixed(1)) + 2).toFixed(1) + '" y="' + (parseFloat(xy[1].toFixed(1)) - 25).toFixed(1) + '" fill="#eaf4f8" font-family="sans-serif" font-size="10">' + escSVG(labelText) + '</text>';
+    markersHTML += '</g>';
+    markersHTML += '</g>';
+  });
+
+  // Okinawa island outline (simplified polygon for context)
+  const islandOutline = [
+    [26.073,127.651],[26.103,127.680],[26.143,127.721],[26.189,127.754],[26.239,127.753],
+    [26.282,127.758],[26.327,127.796],[26.369,127.832],[26.406,127.841],[26.443,127.835],
+    [26.490,127.843],[26.531,127.859],[26.571,127.873],[26.612,127.897],[26.651,127.919],
+    [26.686,127.936],[26.717,127.975],[26.726,128.015],[26.719,128.043],[26.700,128.060],
+    [26.672,128.038],[26.644,128.005],[26.613,127.960],[26.577,127.934],[26.540,127.919],
+    [26.503,127.902],[26.465,127.891],[26.428,127.878],[26.390,127.862],[26.352,127.842],
+    [26.313,127.812],[26.275,127.784],[26.239,127.773],[26.196,127.773],[26.151,127.742],
+    [26.113,127.710],[26.075,127.671],[26.073,127.651]
+  ];
+
+  let islandD = '';
+  islandOutline.forEach(function(pt, i) {
+    const xy = toXY(pt[0], pt[1]);
+    islandD += (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1) + ' ';
+  });
+  islandD += 'Z';
+
+  container.innerHTML = '<svg id="mapsvg-' + dayId + '" width="' + W + '" height="' + H + '" style="display:block;width:100%;height:' + H + 'px;background:#0a1624;border-radius:3px;">'
+    + '<defs><pattern id="grid-' + dayId + '" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></pattern></defs>'
+    + '<rect width="100%" height="100%" fill="url(#grid-' + dayId + ')"/>'
+    // Island outline
+    + '<path d="' + islandD + '" fill="rgba(26,122,138,0.12)" stroke="rgba(26,122,138,0.35)" stroke-width="1.5"/>'
+    // Route line
+    + (points.length > 1 ? '<path d="' + routeD + '" fill="none" stroke="rgba(200,169,110,0.5)" stroke-width="2" stroke-dasharray="6,4"/>' : '')
+    // Markers on top
+    + markersHTML
+    // Attribution
+    + '<text x="' + (W - 8) + '" y="' + (H - 6) + '" text-anchor="end" fill="rgba(122,154,170,0.4)" font-family="sans-serif" font-size="9">© OpenStreetMap contributors</text>'
+    + '</svg>';
+}
+
+function escSVG(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toggleMapLabel(el) {
+  const label = el.querySelector('.map-label');
+  if (!label) return;
+  const vis = label.getAttribute('visibility');
+  // Hide all other labels in same SVG first
+  const svg = el.closest('svg');
+  if (svg) svg.querySelectorAll('.map-label').forEach(function(l){ l.setAttribute('visibility','hidden'); });
+  label.setAttribute('visibility', vis === 'visible' ? 'hidden' : 'visible');
+}
+
+// ── RENDER DAYS ───────────────────────────────────────────────────────────────
+function renderDays() {
+  const tabsEl = document.getElementById('day-tabs');
+  const panelsEl = document.getElementById('day-panels');
+  const addBtn = document.getElementById('add-day-btn');
+
+  DAYS.forEach((day, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'day-tab' + (i === 0 ? ' active' : '');
+    tab.dataset.id = day.id;
+    tab.textContent = day.label;
+    tab.onclick = () => switchDay(day.id);
+    tabsEl.insertBefore(tab, addBtn);
+
+    const panel = document.createElement('div');
+    panel.className = 'day-panel' + (i === 0 ? ' active' : '');
+    panel.id = day.id;
+
+    const actsHtml = day.acts.map((a, idx) => actHTML(a, idx + 1)).join('');
+
+    panel.innerHTML = `
+      <div class="day-meta">
+        <span class="day-meta-date">📅 ${day.date}</span>
+        <span class="day-meta-hotel">${day.hotel}</span>
+        <input class="day-title-input" type="text" value="${day.title}" />
+      </div>
+      <div class="day-toolbar">
+        <button class="btn-sort" onclick="sortByTime('${day.id}')">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 3h9M2 6.5h6M2 10h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M10 7l1.5 2.5L13 7M11.5 9.5V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Sort by Time
+        </button>
+        <button class="btn-toggle-map" id="mapbtn-${day.id}" onclick="toggleMap('${day.id}')">
+          🗺 Show Map
+        </button>
+      </div>
+      <div class="day-map-container" id="map-${day.id}"></div>
+      <div class="activities-list" id="acts-${day.id}">${actsHtml}</div>
+      <button class="btn-add-activity" onclick="addAct('${day.id}')">＋ Add Activity</button>
+    `;
+    panelsEl.appendChild(panel);
+  });
+
+  // Init first day map (hidden until toggled)
+}
+
+function actHTML(a, num) {
+  const isRes = a.t && a.t.startsWith('✅ RESERVATION');
+  const cls = isRes ? 'activity-item reservation' : (a.type === 'saved' ? 'activity-item saved' : 'activity-item rec');
+  const badge = isRes
+    ? '<span class="badge reservation">📌 reserved</span>'
+    : (a.type === 'saved' ? '<span class="badge saved">★ saved</span>' : '<span class="badge rec">✦ rec</span>');
+  return `<div class="${cls}" data-loc="${a.loc||''}">
+    <input type="time" value="${a.time}" />
+    <div class="act-emoji">${a.e}</div>
+    <input type="text" value="${a.t}" />
+    ${badge}
+    <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+  </div>`;
+}
+
+// ── SORT BY TIME ──────────────────────────────────────────────────────────────
+function sortByTime(dayId) {
+  const list = document.getElementById(`acts-${dayId}`);
+  const items = Array.from(list.querySelectorAll('.activity-item'));
+
+  items.sort((a, b) => {
+    const ta = a.querySelector('input[type="time"]').value || '00:00';
+    const tb = b.querySelector('input[type="time"]').value || '00:00';
+    return ta.localeCompare(tb);
+  });
+
+  // Animate and re-append
+  items.forEach((item, i) => {
+    item.classList.remove('sort-anim');
+    setTimeout(() => {
+      list.appendChild(item);
+      item.classList.add('sort-anim');
+    }, i * 40);
+  });
+
+  // Flash the sort button
+  const btn = list.parentElement.querySelector('.btn-sort');
+  btn.classList.remove('sort-flash');
+  void btn.offsetWidth;
+  btn.classList.add('sort-flash');
+
+  // Refresh map if open
+  const mapContainer = document.getElementById(`map-${dayId}`);
+  if (mapContainer && mapContainer.classList.contains('open')) {
+    setTimeout(() => refreshMap(dayId), items.length * 40 + 50);
+  }
+}
+
+// ── MAP TOGGLE ────────────────────────────────────────────────────────────────
+function toggleMap(dayId) {
+  const container = document.getElementById(`map-${dayId}`);
+  const btn = document.getElementById(`mapbtn-${dayId}`);
+  const isOpen = container.classList.contains('open');
+
+  if (isOpen) {
+    container.classList.remove('open');
+    btn.classList.remove('map-open');
+    btn.textContent = '🗺 Show Map';
+  } else {
+    container.classList.add('open');
+    btn.classList.add('map-open');
+    btn.textContent = '🗺 Hide Map';
+    renderCanvasMap(dayId, getCurrentActs(dayId));
+  }
+}
+
+function getCurrentActs(dayId) {
+  const list = document.getElementById('acts-' + dayId);
+  if (!list) return [];
+  return Array.from(list.querySelectorAll('.activity-item')).map(function(item) {
+    return {
+      time: item.querySelector('input[type="time"]').value,
+      t: item.querySelector('input[type="text"]').value,
+      e: item.querySelector('.act-emoji').textContent,
+      type: item.classList.contains('saved') ? 'saved' : 'rec',
+      loc: item.dataset.loc || ''
+    };
+  });
+}
+
+function refreshMap(dayId) {
+  renderCanvasMap(dayId, getCurrentActs(dayId));
+}
+
+// ── SWITCH DAY ────────────────────────────────────────────────────────────────
+function switchDay(id) {
+  document.querySelectorAll('.day-tab:not(.add-day)').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.day-tab[data-id="${id}"]`).classList.add('active');
+  document.getElementById(id).classList.add('active');
+
+  // Re-render map if it's open on this day
+  const mapContainer = document.getElementById('map-' + id);
+  if (mapContainer && mapContainer.classList.contains('open')) {
+    renderCanvasMap(id, getCurrentActs(id));
+  }
+}
+
+// ── ADD BLANK DAY ─────────────────────────────────────────────────────────────
+let extra = 0;
+function addBlankDay() {
+  extra++;
+  const id = `extra-${extra}`;
+  document.querySelectorAll('.day-tab:not(.add-day)').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  const tab = document.createElement('button');
+  tab.className = 'day-tab active'; tab.dataset.id = id;
+  tab.textContent = `Extra ${extra}`; tab.onclick = () => switchDay(id);
+  document.getElementById('day-tabs').insertBefore(tab, document.getElementById('add-day-btn'));
+  const panel = document.createElement('div');
+  panel.className = 'day-panel active'; panel.id = id;
+  panel.innerHTML = `
+    <div class="day-meta"><input class="day-title-input" type="text" placeholder="Day title…" style="flex:1" /></div>
+    <div class="day-toolbar">
+      <button class="btn-sort" onclick="sortByTime('${id}')">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3h9M2 6.5h6M2 10h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 7l1.5 2.5L13 7M11.5 9.5V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sort by Time
+      </button>
+      <button class="btn-toggle-map" id="mapbtn-${id}" onclick="toggleMap('${id}')">🗺 Show Map</button>
+    </div>
+    <div class="day-map-container" id="map-${id}"></div>
+    <div class="activities-list" id="acts-${id}"></div>
+    <button class="btn-add-activity" onclick="addAct('${id}')">＋ Add Activity</button>
+  `;
+  document.getElementById('day-panels').appendChild(panel);
+  addAct(id);
+}
+
+function addAct(dayId) {
+  const list = document.getElementById(`acts-${dayId}`);
+  const div = document.createElement('div');
+  div.className = 'activity-item';
+  div.dataset.loc = '';
+  div.innerHTML = `
+    <input type="time" value="09:00" />
+    <div class="act-emoji">📌</div>
+    <input type="text" placeholder="Activity description…" />
+    <span></span>
+    <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(div);
+}
+
+// ── BUDGET ────────────────────────────────────────────────────────────────────
+function updateTotal() {
+  let total = 0;
+  document.querySelectorAll('.budget-field').forEach(f => total += parseFloat(f.value) || 0);
+  document.getElementById('budget-total').textContent = '¥ ' + total.toLocaleString();
+}
+
+// ── PACKING ───────────────────────────────────────────────────────────────────
+function addPackItem() {
+  const input = document.getElementById('pack-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const li = document.createElement('li');
+  li.innerHTML = `<input type="checkbox" onchange="this.parentElement.classList.toggle('checked',this.checked)" /><span>${text}</span><button class="btn-remove" style="margin-left:auto" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('pack-list').appendChild(li);
+  input.value = ''; input.focus();
+}
+
+['Passport & copies','Travel insurance docs','Sunscreen SPF 50+','Snorkel mask & fins','Reef-safe swimwear',
+ 'Cash (¥ JPY) — lots of it!','IC Card (Suica) for Naha monorail','Portable wifi / SIM card',
+ 'Lightweight rain jacket','Mosquito repellent','Underwater camera','International Driving Permit',
+ 'Car phone mount & charger','Japanese phrasebook / Google Translate offline','Light long-sleeve for evenings'
+].forEach(item => {
+  const li = document.createElement('li');
+  li.innerHTML = `<input type="checkbox" onchange="this.parentElement.classList.toggle('checked',this.checked)" /><span>${item}</span><button class="btn-remove" style="margin-left:auto" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('pack-list').appendChild(li);
+});
+
+
+// ── SAVE ──────────────────────────────────────────────────────────────────────
+function saveHTML() {
+  const btn = document.getElementById('save-btn');
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'okinawa_itinerary.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  // Flash confirmation
+  btn.classList.add('saved-flash');
+  btn.innerHTML = '✓ Saved!';
+  setTimeout(() => {
+    btn.classList.remove('saved-flash');
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2h8l2 2v8a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.4"/><path d="M4 2v3h5V2M4 8h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> 💾 Save';
+  }, 2000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderDays();
+
+
+</script>
+
+<button class="save-btn" onclick="saveHTML()" id="save-btn">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path d="M2 2h8l2 2v8a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.4"/>
+    <path d="M4 2v3h5V2M4 8h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>
+  💾 Save
+</button>
+
+</body>
+</html>
